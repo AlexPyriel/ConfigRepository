@@ -62,3 +62,7 @@ foreach (var pair in _repository.Enumerate())
 The repository API is intended to be referenced directly by host-project assemblies that consume `Config<TKey>` and `ConfigRepository<TKey, TConfig>`.
 
 EditMode tests live under `Tests/EditMode` and use a separate test assembly definition.
+
+## License
+
+MIT. See `LICENSE.md`.
