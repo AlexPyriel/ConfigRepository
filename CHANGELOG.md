@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] - 2026-11-01
+
+- Added `IConfigImportTarget` non-generic bridge interface so editor-time import pipelines can write into any `ConfigRepository<TKey, TConfig>` without reflecting on its generic arguments.
+- `ConfigRepository<TKey, TConfig>` now implements `IConfigImportTarget` via explicit implementation. Existing public API is unchanged; consumers that read through `IConfigReader` / `IConfigWriter` / `IConfigProvider` are not affected.
+
 ## [1.0.0] - 2026-05-26
 
 - Initial public release of the package.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace ConfigRepository
     /// </summary>
     /// <typeparam name="TKey">Type of the repository key.</typeparam>
     /// <typeparam name="TConfig">Type of the stored config wrapper.</typeparam>
-    public abstract class ConfigRepository<TKey, TConfig> : ScriptableObject, IConfigProvider<TKey, TConfig>
+    public abstract class ConfigRepository<TKey, TConfig> : ScriptableObject, IConfigProvider<TKey, TConfig>, IConfigImportTarget
         where TConfig : Config<TKey>
     {
         [SerializeField, SerializedDictionary("Config Key", "Config")]
@@ -127,6 +128,15 @@ namespace ConfigRepository
 #if UNITY_EDITOR
             UnityEditor.EditorUtility.SetDirty(this);
 #endif
+        }
+
+        Type IConfigImportTarget.KeyType => typeof(TKey);
+
+        Type IConfigImportTarget.ConfigType => typeof(TConfig);
+
+        bool IConfigImportTarget.TrySet(object key, object config)
+        {
+            return TrySet((TKey)key, (TConfig)config);
         }
     }
 }

@@ -13,6 +13,7 @@ Assembly name: `GDF.ConfigRepository`
 - Write access contract: `IConfigWriter<TKey, TConfig>`.
 - Combined read/write contract: `IConfigProvider<TKey, TConfig>`, including read-only enumeration helpers for tooling.
 - Key-to-identity synchronization through repository writes and validation.
+- Editor-time import bridge: `IConfigImportTarget` lets external importers (e.g. `com.gdf.config-import`) write into any repository without knowing its generic parameters at compile time.
 
 ## Requirements
 
@@ -24,7 +25,7 @@ Assembly name: `GDF.ConfigRepository`
 Add this dependency to `Packages/manifest.json`:
 
 ```json
-"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v1.0.0"
+"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v1.1.0"
 ```
 
 For development tracking (not recommended for production), use `#main` instead of a tag.
@@ -32,7 +33,7 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/ConfigRepository.git#v1.0.0`
+- `https://github.com/AlexPyriel/ConfigRepository.git#v1.1.0`
 
 ## Usage
 
