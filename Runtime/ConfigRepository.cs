@@ -33,10 +33,16 @@ namespace ConfigRepository
         /// </summary>
         /// <param name="key">Lookup key.</param>
         /// <param name="config">Matched config when the key exists; otherwise <see langword="null"/>.</param>
-        /// <returns><see langword="true"/> when the key exists; otherwise <see langword="false"/>.</returns>
+        /// <returns><see langword="true"/> when the key exists; <see langword="false"/> otherwise, including for a null key.</returns>
         public bool TryGet(TKey key, out TConfig config)
         {
             EnsureConfigs();
+            if (key == null)
+            {
+                config = null;
+                return false;
+            }
+
             return _configs.TryGetValue(key, out config);
         }
 
@@ -54,10 +60,16 @@ namespace ConfigRepository
         /// </summary>
         /// <param name="key">Repository key.</param>
         /// <param name="config">Config wrapper instance to store.</param>
-        /// <returns><see langword="true"/> when the write succeeded; otherwise <see langword="false"/>.</returns>
+        /// <returns><see langword="true"/> when the write succeeded; <see langword="false"/> for a null key or config.</returns>
         public bool TrySet(TKey key, TConfig config)
         {
             EnsureConfigs();
+
+            if (key == null)
+            {
+                Debug.LogWarning($"[{GetType().Name}]: Attempted to set a config for a null key.");
+                return false;
+            }
 
             if (config == null)
             {
@@ -75,11 +87,11 @@ namespace ConfigRepository
         /// Removes a config for the specified key.
         /// </summary>
         /// <param name="key">Repository key.</param>
-        /// <returns><see langword="true"/> when an entry was removed; otherwise <see langword="false"/>.</returns>
+        /// <returns><see langword="true"/> when an entry was removed; otherwise <see langword="false"/>, including for a null key.</returns>
         public bool TryRemove(TKey key)
         {
             EnsureConfigs();
-            if (!_configs.Remove(key))
+            if (key == null || !_configs.Remove(key))
             {
                 return false;
             }
@@ -137,6 +149,18 @@ namespace ConfigRepository
         bool IConfigImportTarget.TrySet(object key, object config)
         {
             return TrySet((TKey)key, (TConfig)config);
+        }
+
+        bool IConfigImportTarget.TryGet(object key, out object config)
+        {
+            if (key is TKey typed && TryGet(typed, out TConfig stored))
+            {
+                config = stored;
+                return true;
+            }
+
+            config = null;
+            return false;
         }
     }
 }

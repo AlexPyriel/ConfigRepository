@@ -27,5 +27,14 @@ namespace ConfigRepository
         /// <param name="config">Config wrapper (must be assignable to <see cref="ConfigType"/>).</param>
         /// <returns><see langword="true"/> when the write succeeded; otherwise <see langword="false"/>.</returns>
         bool TrySet(object key, object config);
+
+        /// <summary>
+        /// Reads the entry stored under a boxed key. Importers use it to keep the values of fields that the source
+        /// does not provide.
+        /// </summary>
+        /// <param name="key">Repository key (must be assignable to <see cref="KeyType"/>); <see langword="null"/> finds nothing.</param>
+        /// <param name="config">Stored config wrapper when found; otherwise <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> when an entry exists for the key.</returns>
+        bool TryGet(object key, out object config);
     }
 }

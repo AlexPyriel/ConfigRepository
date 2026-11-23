@@ -13,19 +13,21 @@ Assembly name: `GDF.ConfigRepository`
 - Write access contract: `IConfigWriter<TKey, TConfig>`.
 - Combined read/write contract: `IConfigProvider<TKey, TConfig>`, including read-only enumeration helpers for tooling.
 - Key-to-identity synchronization through repository writes and validation.
-- Editor-time import bridge: `IConfigImportTarget` lets external importers (e.g. `com.gdf.config-import`) write into any repository without knowing its generic parameters at compile time.
+- Editor-time import bridge: `IConfigImportTarget` lets external importers (e.g. `com.gdf.config-import`) read and write any repository without knowing its generic parameters at compile time.
+- A null key is a missing entry: `TryGet`, `TryRemove` and `TrySet` return `false` instead of throwing.
 
 ## Requirements
 
 - Unity `6000.0+`
-- `AYellowpaper.SerializedCollections`
+- `AYellowpaper.SerializedCollections` (Serialized Dictionary by ayellowpaper). It is not a UPM dependency of this
+  package: add it to the project yourself, as an asset or as a git package, but only once.
 
 ## Installation (UPM via Git)
 
 Add this dependency to `Packages/manifest.json`:
 
 ```json
-"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v1.1.0"
+"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v1.2.0"
 ```
 
 For development tracking (not recommended for production), use `#main` instead of a tag.
@@ -33,7 +35,7 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/ConfigRepository.git#v1.1.0`
+- `https://github.com/AlexPyriel/ConfigRepository.git#v1.2.0`
 
 ## Usage
 

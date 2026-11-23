@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0] - 2026-11-23
+
+### Added
+
+- `IConfigImportTarget.TryGet(object, out object)`, so importers can keep values the source does not provide.
+
+### Fixed
+
+- `TryGet`, `TryRemove` and `TrySet` with a null key return `false` instead of throwing.
+
 ## [1.1.0] - 2026-11-01
 
 - Added `IConfigImportTarget` non-generic bridge interface so editor-time import pipelines can write into any `ConfigRepository<TKey, TConfig>` without reflecting on its generic arguments.
