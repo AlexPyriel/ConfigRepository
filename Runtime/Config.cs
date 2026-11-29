@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace ConfigRepository
+namespace GDF.ConfigRepository
 {
     /// <summary>
     /// Base Unity-serializable config model with a hidden identity.

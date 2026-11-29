@@ -1,4 +1,4 @@
-namespace ConfigRepository
+namespace GDF.ConfigRepository
 {
     /// <summary>
     /// Read-only access to a config repository.

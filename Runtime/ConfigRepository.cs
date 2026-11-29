@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
 using UnityEngine;
 
-namespace ConfigRepository
+namespace GDF.ConfigRepository
 {
     /// <summary>
     /// ScriptableObject-backed config repository that keeps repository keys and config identities synchronized.

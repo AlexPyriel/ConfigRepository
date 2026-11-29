@@ -1,6 +1,6 @@
 using System;
 
-namespace ConfigRepository
+namespace GDF.ConfigRepository
 {
     /// <summary>
     /// Non-generic bridge for editor-time import pipelines that need to write into a strongly-typed

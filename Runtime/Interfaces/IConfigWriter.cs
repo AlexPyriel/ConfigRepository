@@ -1,4 +1,4 @@
-namespace ConfigRepository
+namespace GDF.ConfigRepository
 {
     /// <summary>
     /// Writable access to a config repository.

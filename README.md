@@ -27,7 +27,7 @@ Assembly name: `GDF.ConfigRepository`
 Add this dependency to `Packages/manifest.json`:
 
 ```json
-"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v1.2.0"
+"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v2.0.0"
 ```
 
 For development tracking (not recommended for production), use `#main` instead of a tag.
@@ -35,7 +35,7 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/ConfigRepository.git#v1.2.0`
+- `https://github.com/AlexPyriel/ConfigRepository.git#v2.0.0`
 
 ## Usage
 

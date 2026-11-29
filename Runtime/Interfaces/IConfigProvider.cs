@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ConfigRepository
+namespace GDF.ConfigRepository
 {
     /// <summary>
     /// Combined read/write config repository contract.

@@ -4,7 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace ConfigRepository.Tests.EditMode
+namespace GDF.ConfigRepository.Tests.EditMode
 {
     internal sealed class TestConfig : Config<int>
     {

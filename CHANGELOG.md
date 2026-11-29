@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0] - Unreleased
+
+### Changed (breaking)
+
+- Namespaces carry the `GDF.` prefix: `ConfigRepository` → `GDF.ConfigRepository`. Replace `using ConfigRepository;`
+  with `using GDF.ConfigRepository;`. Assembly names do not change.
+
 ## [1.2.0] - 2026-11-29
 
 ### Added

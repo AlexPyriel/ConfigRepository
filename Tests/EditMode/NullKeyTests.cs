@@ -2,7 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace ConfigRepository.Tests.EditMode
+namespace GDF.ConfigRepository.Tests.EditMode
 {
     /// <summary>CR-01: a null key is a missing entry, not an exception.</summary>
     public sealed class NullKeyTests
