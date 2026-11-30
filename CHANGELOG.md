@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.1] - 2026-11-30
+
+Patch release: the 2.0.0 and 1.2.0 changelog sections open with its summary. No code changes.
+
+### Changed
+
+- The 2.0.0 and 1.2.0 sections of this changelog start with a one-line summary of their release.
+- README install examples point to the patch tags.
+
 ## [2.0.0] - 2026-11-30
 
 Breaking release: the namespace becomes `GDF.ConfigRepository`; code that uses the package changes one `using`.
