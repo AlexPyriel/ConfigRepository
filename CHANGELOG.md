@@ -2,12 +2,16 @@
 
 ## [2.0.0] - 2026-11-30
 
+Breaking release: the namespace becomes `GDF.ConfigRepository`; code that uses the package changes one `using`.
+
 ### Changed (breaking)
 
 - Namespaces carry the `GDF.` prefix: `ConfigRepository` → `GDF.ConfigRepository`. Replace `using ConfigRepository;`
   with `using GDF.ConfigRepository;`. Assembly names do not change.
 
 ## [1.2.0] - 2026-11-29
+
+Minor release: importers can keep the values a source does not provide, and null keys no longer throw.
 
 ### Added
 
