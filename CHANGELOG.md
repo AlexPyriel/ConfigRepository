@@ -1,8 +1,17 @@
 # Changelog
 
+## [2.0.2] - 2026-11-30
+
+Patch release: the summary of the 2.0.1 changelog section is corrected. No code changes.
+
+### Changed
+
+- The 2.0.1 section of this changelog says "their summaries" instead of "its summary".
+- README install examples point to the 2.0.2 tag.
+
 ## [2.0.1] - 2026-11-30
 
-Patch release: the 2.0.0 and 1.2.0 changelog sections open with its summary. No code changes.
+Patch release: the 2.0.0 and 1.2.0 changelog sections open with their summaries. No code changes.
 
 ### Changed
 
