@@ -14,7 +14,12 @@ Assembly name: `GDF.ConfigRepository`
 - Combined read/write contract: `IConfigProvider<TKey, TConfig>`, including read-only enumeration helpers for tooling.
 - Key-to-identity synchronization through repository writes and validation.
 - Editor-time import bridge: `IConfigImportTarget` lets external importers (e.g. `com.gdf.config-import`) read and write any repository without knowing its generic parameters at compile time.
-- A null key is a missing entry: `TryGet`, `TryRemove` and `TrySet` return `false` instead of throwing.
+- Typed catalog IDs: `ConfigId<TSelf>`. A key or a field of type `ItemId` cannot take a `RecipeId`; `null` and an
+  empty ID are the same empty ID in every comparison.
+- Renamed and removed keys: the repository keeps them next to the configs, and `Resolve` tells a save loader what a
+  stored key became.
+- A null key or an empty typed ID is a missing entry: `TryGet`, `TryRemove` and `TrySet` return `false` instead of
+  throwing.
 
 ## Requirements
 
@@ -56,6 +61,50 @@ foreach (var pair in _repository.Enumerate())
     Debug.Log($"{pair.Key} => {pair.Value.Id}");
 }
 ```
+
+## Typed IDs
+
+Declare one sealed class per catalog; the base class carries equality, hashing and the serialized text:
+
+```csharp
+public sealed class ItemId : ConfigId<ItemId>
+{
+    public ItemId(string value) : base(value) { }
+}
+
+public sealed class ItemConfig : Config<ItemId>
+{
+    [SerializeField] private ItemId _upgradesTo;
+}
+
+public sealed class ItemRepository : ConfigRepository<ItemId, ItemConfig> { }
+```
+
+Unity assets and `JsonUtility` saves store an ID as `{"_value":"sword"}`. A field loaded by Unity is never `null`: an
+unset one is an empty ID. A config created in code and not yet serialized can hold a `null` ID; check it with
+`ItemId.IsNullOrEmpty(id)` before reading `Value`.
+
+## Renamed and removed keys
+
+When a save stores keys, resolve them on load:
+
+```csharp
+switch (_items.Resolve(savedId, out ItemId current))
+{
+    case EConfigKeyState.Current:
+    case EConfigKeyState.Renamed:
+        // use current
+        break;
+    case EConfigKeyState.Removed:
+        // the key was removed on purpose: give the player what the game decided
+        break;
+    case EConfigKeyState.Unknown:
+        // keep the raw ID or drop it, as the game decides
+        break;
+}
+```
+
+Importers write renamed and removed keys through `IConfigImportTarget`; `Clear` keeps them.
 
 ## Assembly Definition Notes
 

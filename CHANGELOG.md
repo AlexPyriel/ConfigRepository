@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.0.0] - Unreleased
+
+Breaking release: typed catalog IDs, renamed and removed keys for old saves, and a wider import contract.
+
+### Added
+
+- `ConfigId<TSelf>` and `IConfigId`: typed catalog IDs with equality by text; `null` and empty are the same empty ID.
+- `ConfigRepository.Resolve` and `EConfigKeyState`: what a stored key became (current, renamed, removed, unknown).
+- `RetiredKey<TKey>`: the baked outcome of a renamed or removed key, kept in the repository.
+
+### Changed (breaking)
+
+- `IConfigImportTarget` gains `Keys`, `ClearRetired`, `TrySetRenamed` and `TrySetRemoved`. Code that only calls the
+  interface is unaffected; own implementations must add the members.
+- An empty typed ID is a missing key, like `null`: `TrySet` rejects it, `TryGet` and `TryRemove` return `false`.
+- `Clear` keeps renamed and removed keys; importers clear them with `ClearRetired`.
+
 ## [2.0.2] - 2026-11-30
 
 Patch release: the summary of the 2.0.1 changelog section is corrected. No code changes.

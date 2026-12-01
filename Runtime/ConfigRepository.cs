@@ -6,7 +6,10 @@ using UnityEngine;
 namespace GDF.ConfigRepository
 {
     /// <summary>
-    /// ScriptableObject-backed config repository that keeps repository keys and config identities synchronized.
+    /// ScriptableObject-backed config repository that keeps repository keys and config identities synchronized. Next
+    /// to the configs it keeps the keys that left the repository (renamed or removed), so old saves can still resolve
+    /// them through <see cref="Resolve"/>. A key is missing when it is <see langword="null"/> or an empty
+    /// <see cref="IConfigId"/>: no method stores or finds it.
     /// </summary>
     /// <typeparam name="TKey">Type of the repository key.</typeparam>
     /// <typeparam name="TConfig">Type of the stored config wrapper.</typeparam>
@@ -15,6 +18,9 @@ namespace GDF.ConfigRepository
     {
         [SerializeField, SerializedDictionary("Config Key", "Config")]
         private SerializedDictionary<TKey, TConfig> _configs = new();
+
+        [SerializeField, SerializedDictionary("Retired Key", "Outcome")]
+        private SerializedDictionary<TKey, RetiredKey<TKey>> _retired = new();
 
         /// <summary>
         /// Gets the total number of stored entries.
@@ -33,11 +39,11 @@ namespace GDF.ConfigRepository
         /// </summary>
         /// <param name="key">Lookup key.</param>
         /// <param name="config">Matched config when the key exists; otherwise <see langword="null"/>.</param>
-        /// <returns><see langword="true"/> when the key exists; <see langword="false"/> otherwise, including for a null key.</returns>
+        /// <returns><see langword="true"/> when the key exists; <see langword="false"/> otherwise, including for a missing key.</returns>
         public bool TryGet(TKey key, out TConfig config)
         {
             EnsureConfigs();
-            if (key == null)
+            if (IsMissing(key))
             {
                 config = null;
                 return false;
@@ -60,14 +66,14 @@ namespace GDF.ConfigRepository
         /// </summary>
         /// <param name="key">Repository key.</param>
         /// <param name="config">Config wrapper instance to store.</param>
-        /// <returns><see langword="true"/> when the write succeeded; <see langword="false"/> for a null key or config.</returns>
+        /// <returns><see langword="true"/> when the write succeeded; <see langword="false"/> for a missing key or a null config.</returns>
         public bool TrySet(TKey key, TConfig config)
         {
             EnsureConfigs();
 
-            if (key == null)
+            if (IsMissing(key))
             {
-                Debug.LogWarning($"[{GetType().Name}]: Attempted to set a config for a null key.");
+                Debug.LogWarning($"[{GetType().Name}]: Attempted to set a config for a null or empty key.");
                 return false;
             }
 
@@ -87,11 +93,11 @@ namespace GDF.ConfigRepository
         /// Removes a config for the specified key.
         /// </summary>
         /// <param name="key">Repository key.</param>
-        /// <returns><see langword="true"/> when an entry was removed; otherwise <see langword="false"/>, including for a null key.</returns>
+        /// <returns><see langword="true"/> when an entry was removed; otherwise <see langword="false"/>, including for a missing key.</returns>
         public bool TryRemove(TKey key)
         {
             EnsureConfigs();
-            if (key == null || !_configs.Remove(key))
+            if (IsMissing(key) || !_configs.Remove(key))
             {
                 return false;
             }
@@ -101,7 +107,7 @@ namespace GDF.ConfigRepository
         }
 
         /// <summary>
-        /// Clears all stored configs.
+        /// Clears all stored configs. Renamed and removed keys are kept.
         /// </summary>
         public void Clear()
         {
@@ -113,6 +119,53 @@ namespace GDF.ConfigRepository
 
             _configs.Clear();
             MarkDirty();
+        }
+
+        /// <summary>
+        /// Tells what happened to a key stored earlier, for example in a player's save. A renamed key resolves to the
+        /// key it became, as long as that key is in the repository.
+        /// </summary>
+        /// <param name="key">Key to resolve.</param>
+        /// <param name="current">The key to use now for <see cref="EConfigKeyState.Current"/> and
+        /// <see cref="EConfigKeyState.Renamed"/>; otherwise the default value.</param>
+        /// <returns>The state of the key.</returns>
+        public EConfigKeyState Resolve(TKey key, out TKey current)
+        {
+            EnsureConfigs();
+            current = default;
+            if (IsMissing(key))
+            {
+                return EConfigKeyState.Unknown;
+            }
+
+            if (_configs.ContainsKey(key))
+            {
+                current = key;
+                return EConfigKeyState.Current;
+            }
+
+            if (!_retired.TryGetValue(key, out RetiredKey<TKey> retired) || retired == null)
+            {
+                return EConfigKeyState.Unknown;
+            }
+
+            if (retired.IsRemoved)
+            {
+                return EConfigKeyState.Removed;
+            }
+
+            if (IsMissing(retired.RenamedTo) || !_configs.ContainsKey(retired.RenamedTo))
+            {
+                return EConfigKeyState.Unknown;
+            }
+
+            current = retired.RenamedTo;
+            return EConfigKeyState.Renamed;
+        }
+
+        private static bool IsMissing(TKey key)
+        {
+            return key == null || (key is IConfigId id && id.IsEmpty);
         }
 
         private void OnEnable()
@@ -133,6 +186,7 @@ namespace GDF.ConfigRepository
         private void EnsureConfigs()
         {
             _configs ??= new SerializedDictionary<TKey, TConfig>();
+            _retired ??= new SerializedDictionary<TKey, RetiredKey<TKey>>();
         }
 
         private void MarkDirty()
@@ -149,6 +203,56 @@ namespace GDF.ConfigRepository
         bool IConfigImportTarget.TrySet(object key, object config)
         {
             return TrySet((TKey)key, (TConfig)config);
+        }
+
+        IEnumerable<object> IConfigImportTarget.Keys
+        {
+            get
+            {
+                EnsureConfigs();
+                foreach (TKey key in _configs.Keys)
+                {
+                    yield return key;
+                }
+            }
+        }
+
+        void IConfigImportTarget.ClearRetired()
+        {
+            EnsureConfigs();
+            if (_retired.Count == 0)
+            {
+                return;
+            }
+
+            _retired.Clear();
+            MarkDirty();
+        }
+
+        bool IConfigImportTarget.TrySetRenamed(object key, object renamedTo)
+        {
+            EnsureConfigs();
+            if (key is not TKey typed || IsMissing(typed) || renamedTo is not TKey target || IsMissing(target))
+            {
+                return false;
+            }
+
+            _retired[typed] = RetiredKey<TKey>.Renamed(target);
+            MarkDirty();
+            return true;
+        }
+
+        bool IConfigImportTarget.TrySetRemoved(object key)
+        {
+            EnsureConfigs();
+            if (key is not TKey typed || IsMissing(typed))
+            {
+                return false;
+            }
+
+            _retired[typed] = RetiredKey<TKey>.Removed();
+            MarkDirty();
+            return true;
         }
 
         bool IConfigImportTarget.TryGet(object key, out object config)
