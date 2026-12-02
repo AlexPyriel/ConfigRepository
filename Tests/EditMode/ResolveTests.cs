@@ -14,7 +14,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         {
             _repository = ScriptableObject.CreateInstance<TestItemRepository>();
             _target = _repository;
-            _repository.TrySet(new TestItemId("iron_sword"), new TestItemConfig());
+            ((IConfigWriter<TestItemId, TestItemConfig>)_repository).TrySet(new TestItemId("iron_sword"), new TestItemConfig());
         }
 
         [TearDown]
@@ -65,7 +65,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         public void ClearRetired_ForgetsRenamedAndRemovedKeys_ClearKeepsThem()
         {
             _target.TrySetRemoved(new TestItemId("lamp"));
-            _repository.Clear();
+            ((IConfigWriter<TestItemId, TestItemConfig>)_repository).Clear();
             Assert.That(_repository.Resolve(new TestItemId("lamp"), out _), Is.EqualTo(EConfigKeyState.Removed));
 
             _target.ClearRetired();
@@ -101,7 +101,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         [Test]
         public void ImportTargetKeys_ListsStoredKeys()
         {
-            _repository.TrySet(new TestItemId("lamp"), new TestItemConfig());
+            ((IConfigWriter<TestItemId, TestItemConfig>)_repository).TrySet(new TestItemId("lamp"), new TestItemConfig());
 
             Assert.That(_target.Keys, Is.EquivalentTo(new object[] { new TestItemId("iron_sword"), new TestItemId("lamp") }));
         }

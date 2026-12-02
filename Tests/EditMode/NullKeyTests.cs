@@ -13,7 +13,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         public void SetUp()
         {
             _repository = ScriptableObject.CreateInstance<StringKeyRepository>();
-            _repository.TrySet("gold", new StringKeyConfig());
+            ((IConfigWriter<string, StringKeyConfig>)_repository).TrySet("gold", new StringKeyConfig());
         }
 
         [TearDown]
@@ -29,7 +29,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         [Test]
         public void TryRemove_NullKey_ReturnsFalse()
         {
-            Assert.That(_repository.TryRemove(null), Is.False);
+            Assert.That(((IConfigWriter<string, StringKeyConfig>)_repository).TryRemove(null), Is.False);
             Assert.That(_repository.Count, Is.EqualTo(1));
         }
 
@@ -38,7 +38,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         {
             LogAssert.ignoreFailingMessages = true;
 
-            Assert.That(_repository.TrySet(null, new StringKeyConfig()), Is.False);
+            Assert.That(((IConfigWriter<string, StringKeyConfig>)_repository).TrySet(null, new StringKeyConfig()), Is.False);
             Assert.That(_repository.Count, Is.EqualTo(1));
         }
     }

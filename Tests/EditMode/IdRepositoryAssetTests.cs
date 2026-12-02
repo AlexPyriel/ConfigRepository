@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -13,14 +14,16 @@ namespace GDF.ConfigRepository.Tests.EditMode
         public void TearDown() => AssetDatabase.DeleteAsset(PATH);
 
         [Test]
-        public void SaveAndReload_KeepsIdKeysIdFieldsAndRetiredKeys()
+        public void SaveAndReload_KeepsIdKeysIdFieldsRetiredKeysAndOrder()
         {
             TestItemRepository repository = ScriptableObject.CreateInstance<TestItemRepository>();
             IConfigImportTarget target = repository;
-            repository.TrySet(new TestItemId("sword"), new TestItemConfig { Price = 10, UpgradesTo = new TestItemId("sword_2") });
-            repository.TrySet(new TestItemId("sword_2"), new TestItemConfig { Price = 20 });
+            IConfigWriter<TestItemId, TestItemConfig> writer = repository;
+            writer.TrySet(new TestItemId("sword"), new TestItemConfig { Price = 10, UpgradesTo = new TestItemId("sword_2") });
+            writer.TrySet(new TestItemId("sword_2"), new TestItemConfig { Price = 20 });
             target.TrySetRenamed(new TestItemId("old_sword"), new TestItemId("sword"));
             target.TrySetRemoved(new TestItemId("lamp"));
+            writer.TrySet(new TestItemId("axe"), new TestItemConfig { Price = 5 });
             AssetDatabase.CreateAsset(repository, PATH);
             AssetDatabase.SaveAssets();
             Resources.UnloadAsset(repository);
@@ -39,6 +42,11 @@ namespace GDF.ConfigRepository.Tests.EditMode
             Assert.That(loaded.Resolve(new TestItemId("old_sword"), out TestItemId current), Is.EqualTo(EConfigKeyState.Renamed));
             Assert.That(current.Value, Is.EqualTo("sword"));
             Assert.That(loaded.Resolve(new TestItemId("lamp"), out _), Is.EqualTo(EConfigKeyState.Removed));
+
+            List<string> order = new();
+            foreach (KeyValuePair<TestItemId, TestItemConfig> pair in loaded.Enumerate())
+                order.Add(pair.Key.Value);
+            Assert.That(order, Is.EqualTo(new[] { "sword", "sword_2", "axe" }), "Enumerate keeps the order the entries were written in.");
         }
     }
 }

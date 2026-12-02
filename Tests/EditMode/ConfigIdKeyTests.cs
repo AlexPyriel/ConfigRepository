@@ -23,7 +23,7 @@ namespace GDF.ConfigRepository.Tests.EditMode
         {
             TestItemConfig config = new TestItemConfig { Price = 10 };
 
-            Assert.That(_repository.TrySet(new TestItemId("sword"), config), Is.True);
+            Assert.That(((IConfigWriter<TestItemId, TestItemConfig>)_repository).TrySet(new TestItemId("sword"), config), Is.True);
             Assert.That(_repository.TryGet(new TestItemId("sword"), out TestItemConfig stored), Is.True);
             Assert.That(stored, Is.SameAs(config));
             Assert.That(stored.Id.Value, Is.EqualTo("sword"));
@@ -34,18 +34,21 @@ namespace GDF.ConfigRepository.Tests.EditMode
         {
             LogAssert.Expect(LogType.Warning, "[TestItemRepository]: Attempted to set a config for a null or empty key.");
 
-            Assert.That(_repository.TrySet(new TestItemId(string.Empty), new TestItemConfig()), Is.False);
+            Assert.That(((IConfigWriter<TestItemId, TestItemConfig>)_repository).TrySet(new TestItemId(string.Empty), new TestItemConfig()), Is.False);
             Assert.That(_repository.Count, Is.EqualTo(0));
         }
 
         [Test]
         public void TryGet_AndTryRemove_EmptyId_ReturnFalse()
         {
-            _repository.TrySet(new TestItemId("sword"), new TestItemConfig());
+            ((IConfigWriter<TestItemId, TestItemConfig>)_repository).TrySet(new TestItemId("sword"), new TestItemConfig());
 
             Assert.That(_repository.TryGet(new TestItemId(null), out TestItemConfig config), Is.False);
             Assert.That(config, Is.Null);
-            Assert.That(_repository.TryRemove(new TestItemId(string.Empty)), Is.False);
+            Assert.That(((IConfigWriter<TestItemId, TestItemConfig>)_repository).TryRemove(new TestItemId(string.Empty)), Is.False);
+            Assert.That(_repository.Contains(new TestItemId(null)), Is.False);
+            Assert.That(_repository.Contains(null), Is.False);
+            Assert.That(_repository.Contains(new TestItemId("sword")), Is.True);
             Assert.That(_repository.Count, Is.EqualTo(1));
         }
     }
