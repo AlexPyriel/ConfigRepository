@@ -1,8 +1,9 @@
 # Changelog
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-12-02
 
-Breaking release: typed catalog IDs, renamed and removed keys for old saves, and a wider import contract.
+Breaking release: typed catalog IDs, renamed and removed keys for old saves, value checks for config fields, and
+import checks a repository can add.
 
 ### Added
 
