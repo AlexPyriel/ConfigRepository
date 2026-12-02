@@ -1,5 +1,39 @@
 # Changelog
 
+## [4.0.0] - 2026-12-03
+
+Breaking release: the runtime keeps only config storage. The game reads through `IConfigCatalog`, writing is
+editor-only, import checks and cell attributes move to `com.gdf.config-import` 5.0.0, and sheets without keys get
+`ConfigTable<TRow>` and `ConfigSettings<TSettings>`.
+
+### Added
+
+- `IConfigCatalog<TKey, TConfig>`: read-only access for the game — `Count`, `TryGet`, `Contains`, `Enumerate`, `Resolve`.
+- `ConfigRepository.Contains(key)`.
+- `ConfigEnumerable<TKey, TConfig>`, returned by `Enumerate()`: a `foreach` over it allocates nothing. Pairs come in
+  the order of the asset's serialized list, which an import writes in sheet order.
+- `ConfigTable<TRow>`: the rows of a sheet without keys, in sheet order.
+- `ConfigSettings<TSettings>`: a sheet of exactly one row.
+- `IConfigRowsImportTarget` (editor only): the importer bridge for those two.
+
+### Changed (breaking)
+
+- `TrySet`, `TryRemove` and `Clear` leave the public surface of `ConfigRepository` and exist in the editor only,
+  through `IConfigWriter<TKey, TConfig>`: `((IConfigWriter<ItemId, ItemConfig>)repository).TrySet(id, config)`.
+- `IConfigWriter` and `IConfigImportTarget` are editor only.
+- `Enumerate()` returns `ConfigEnumerable<TKey, TConfig>` instead of `IEnumerable<KeyValuePair<TKey, TConfig>>`;
+  `foreach` code compiles unchanged.
+- `IConfigReader` and `IConfigProvider` are removed; use `IConfigCatalog`.
+
+### Removed (moved to `com.gdf.config-import` 5.0.0)
+
+- `[ValueRange]` and `[OptionalCell]`.
+- `IConfigImportBatch`, `IConfigImportSheet`, `IConfigImportTombstone`, `IConfigImportIssues`, the
+  `EditorValidateImport` / `EditorApplyImport` overrides, and `IConfigImportTarget.ValidateImport` / `ApplyImport`.
+  Install config-import 5.0.0 together with this version: config-import 4.0.0 does not compile against it.
+
+Storage is unchanged (the same `SerializedDictionary` fields): existing repository assets load as they are.
+
 ## [3.0.0] - 2026-12-02
 
 Breaking release: typed catalog IDs, renamed and removed keys for old saves, value checks for config fields, and

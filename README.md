@@ -8,20 +8,23 @@ Assembly name: `GDF.ConfigRepository`
 ## Features
 
 - Public config model: `Config<TKey>`.
-- Central storage layer: `ConfigRepository<TKey, TConfig>`.
-- Read access contract: `IConfigReader<TKey, TConfig>`.
-- Write access contract: `IConfigWriter<TKey, TConfig>`.
-- Combined read/write contract: `IConfigProvider<TKey, TConfig>`, including read-only enumeration helpers for tooling.
+- Central storage layer: `ConfigRepository<TKey, TConfig>`, a ScriptableObject on a `SerializedDictionary`.
+- Read access for the game: `IConfigCatalog<TKey, TConfig>` — `Count`, `TryGet`, `Contains`, `Enumerate`, `Resolve`.
+- `Enumerate()`: a `foreach` without allocations, in the order of the asset's serialized list, which an import
+  writes in sheet order.
+- Writing in the editor only: `IConfigWriter<TKey, TConfig>` for editor tools and tests; a player build cannot change
+  configs.
 - Key-to-identity synchronization through repository writes and validation.
-- Editor-time import bridge: `IConfigImportTarget` lets external importers (e.g. `com.gdf.config-import`) read and write any repository without knowing its generic parameters at compile time.
+- Sheets without keys: `ConfigTable<TRow>` (rows in sheet order) and `ConfigSettings<TSettings>` (exactly one row).
+- Editor-time import bridges: `IConfigImportTarget` and `IConfigRowsImportTarget` let importers (e.g.
+  `com.gdf.config-import`) write any repository, table or settings asset without knowing its generic parameters.
 - Typed catalog IDs: `ConfigId<TSelf>`. A key or a field of type `ItemId` cannot take a `RecipeId`; `null` and an
   empty ID are the same empty ID in every comparison.
 - Renamed and removed keys: the repository keeps them next to the configs, and `Resolve` tells a save loader what a
   stored key became.
-- A null key or an empty typed ID is a missing entry: `TryGet`, `TryRemove` and `TrySet` return `false` instead of
-  throwing.
-- Import support for `com.gdf.config-import`: `[ValueRange]` and `[OptionalCell]` on config fields, and
-  `EditorValidateImport` / `EditorApplyImport` overrides for checks only the game knows.
+- A null key or an empty typed ID is a missing entry: reads and writes return `false` instead of throwing.
+
+Import checks and cell attributes (`[ValueRange]`, `[OptionalCell]`) live in `com.gdf.config-import`.
 
 ## Requirements
 
@@ -34,7 +37,7 @@ Assembly name: `GDF.ConfigRepository`
 Add this dependency to `Packages/manifest.json`:
 
 ```json
-"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v3.0.0"
+"com.gdf.config-repository": "https://github.com/AlexPyriel/ConfigRepository.git#v4.0.0"
 ```
 
 For development tracking (not recommended for production), use `#main` instead of a tag.
@@ -42,26 +45,42 @@ For development tracking (not recommended for production), use `#main` instead o
 You can also install it from Unity Package Manager:
 
 - `Window -> Package Manager -> + -> Add package from git URL...`
-- `https://github.com/AlexPyriel/ConfigRepository.git#v3.0.0`
+- `https://github.com/AlexPyriel/ConfigRepository.git#v4.0.0`
 
 ## Usage
 
-Store configs in a repository and resolve them by the same key that is mirrored into the config `Id`.
+The game reads a repository through `IConfigCatalog`, by the same key that is mirrored into the config `Id`:
 
 ```csharp
-if (_repository.TryGet(SceneType.Game, out SceneConfig config))
+IConfigCatalog<ItemId, ItemConfig> items = _itemRepository;
+if (items.TryGet(id, out ItemConfig config))
 {
-    var reference = config.SceneReference;
+    int price = config.Price;
+}
+
+foreach (KeyValuePair<ItemId, ItemConfig> pair in items.Enumerate())
+{
+    // sheet order, no allocations
 }
 ```
 
-For editor tooling or batch-processing scenarios that need read-only enumeration without exposing mutable storage details, use `IConfigProvider<TKey, TConfig>` and iterate entries explicitly:
+Writing exists in the editor only, for editor tools and tests:
 
 ```csharp
-foreach (var pair in _repository.Enumerate())
-{
-    Debug.Log($"{pair.Key} => {pair.Value.Id}");
-}
+((IConfigWriter<ItemId, ItemConfig>)_itemRepository).TrySet(id, new ItemConfig());
+```
+
+## Sheets without keys
+
+A sheet whose rows are looked up by an ID is a `ConfigRepository`. A sheet without keys is a table of rows in sheet
+order, or settings of exactly one row:
+
+```csharp
+[Serializable] public sealed class WeatherPresetRow { public float Fog; public int Wind; }
+public sealed class WeatherPresets : ConfigTable<WeatherPresetRow> { }    // Count, [i], Rows
+
+[Serializable] public sealed class RaidSettingsRow { public float Duration; }
+public sealed class RaidSettings : ConfigSettings<RaidSettingsRow> { }    // Value
 ```
 
 ## Typed IDs
@@ -106,7 +125,7 @@ switch (_items.Resolve(savedId, out ItemId current))
 }
 ```
 
-Importers write renamed and removed keys through `IConfigImportTarget`; `Clear` keeps them.
+Importers write them through the editor-only `IConfigImportTarget`; `Clear` keeps them.
 
 ## Assembly Definition Notes
 
