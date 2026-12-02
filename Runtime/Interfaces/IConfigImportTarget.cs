@@ -43,6 +43,12 @@ namespace GDF.ConfigRepository
         /// </summary>
         public IEnumerable<object> Keys { get; }
 
+        /// <summary>
+        /// Renamed and removed keys stored now, boxed: the value is the final key of a renamed key and
+        /// <see langword="null"/> for a removed one. Importers compare them with the tombstones to skip unchanged writes.
+        /// </summary>
+        public IEnumerable<KeyValuePair<object, object>> RetiredKeys { get; }
+
         /// <summary>Forgets every renamed and removed key, before an importer writes the tombstones again.</summary>
         public void ClearRetired();
 
@@ -56,5 +62,16 @@ namespace GDF.ConfigRepository
         /// <param name="key">Old key (must be assignable to <see cref="KeyType"/>).</param>
         /// <returns><see langword="false"/> when the key is missing or of another type; otherwise <see langword="true"/>.</returns>
         public bool TrySetRemoved(object key);
+
+#if UNITY_EDITOR
+        /// <summary>Runs the repository's own checks of an import before anything is written.</summary>
+        /// <param name="batch">Everything the run will write.</param>
+        /// <param name="issues">Receives the problems; any error stops the import.</param>
+        public void ValidateImport(IConfigImportBatch batch, IConfigImportIssues issues);
+
+        /// <summary>Lets the repository store data of its own after the run wrote the configs.</summary>
+        /// <param name="batch">Everything the run wrote.</param>
+        public void ApplyImport(IConfigImportBatch batch);
+#endif
     }
 }

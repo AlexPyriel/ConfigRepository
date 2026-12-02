@@ -9,11 +9,15 @@ Breaking release: typed catalog IDs, renamed and removed keys for old saves, and
 - `ConfigId<TSelf>` and `IConfigId`: typed catalog IDs with equality by text; `null` and empty are the same empty ID.
 - `ConfigRepository.Resolve` and `EConfigKeyState`: what a stored key became (current, renamed, removed, unknown).
 - `RetiredKey<TKey>`: the baked outcome of a renamed or removed key, kept in the repository.
+- `[ValueRange(min, max)]` and `[OptionalCell]` for config fields, read by importers in the editor only.
+- Import checks: `EditorValidateImport` and `EditorApplyImport` on `ConfigRepository`, with `IConfigImportBatch`,
+  `IConfigImportSheet`, `IConfigImportTombstone` and `IConfigImportIssues` (editor only).
 
 ### Changed (breaking)
 
-- `IConfigImportTarget` gains `Keys`, `ClearRetired`, `TrySetRenamed` and `TrySetRemoved`. Code that only calls the
-  interface is unaffected; own implementations must add the members.
+- `IConfigImportTarget` gains `Keys`, `RetiredKeys`, `ClearRetired`, `TrySetRenamed`, `TrySetRemoved`,
+  `ValidateImport` and `ApplyImport`. Code that only calls the interface is unaffected; own implementations must add
+  the members.
 - An empty typed ID is a missing key, like `null`: `TrySet` rejects it, `TryGet` and `TryRemove` return `false`.
 - `Clear` keeps renamed and removed keys; importers clear them with `ClearRetired`.
 

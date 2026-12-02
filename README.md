@@ -20,6 +20,8 @@ Assembly name: `GDF.ConfigRepository`
   stored key became.
 - A null key or an empty typed ID is a missing entry: `TryGet`, `TryRemove` and `TrySet` return `false` instead of
   throwing.
+- Import support for `com.gdf.config-import`: `[ValueRange]` and `[OptionalCell]` on config fields, and
+  `EditorValidateImport` / `EditorApplyImport` overrides for checks only the game knows.
 
 ## Requirements
 

@@ -163,6 +163,27 @@ namespace GDF.ConfigRepository
             return EConfigKeyState.Renamed;
         }
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// Checks an import against rules only the game knows, before anything is written: rows against other sheets,
+        /// extra columns of the tombstones. Report problems with their cell addresses; any error stops the import.
+        /// </summary>
+        /// <param name="batch">Everything the run will write.</param>
+        /// <param name="issues">Receives the problems.</param>
+        protected virtual void EditorValidateImport(IConfigImportBatch batch, IConfigImportIssues issues)
+        {
+        }
+
+        /// <summary>
+        /// Stores data of the game's own after the configs were written, for example what a player gets for a removed
+        /// item, read from extra columns of the tombstones. Called only when the whole import succeeded.
+        /// </summary>
+        /// <param name="batch">Everything the run wrote.</param>
+        protected virtual void EditorApplyImport(IConfigImportBatch batch)
+        {
+        }
+#endif
+
         private static bool IsMissing(TKey key)
         {
             return key == null || (key is IConfigId id && id.IsEmpty);
@@ -217,6 +238,18 @@ namespace GDF.ConfigRepository
             }
         }
 
+        IEnumerable<KeyValuePair<object, object>> IConfigImportTarget.RetiredKeys
+        {
+            get
+            {
+                EnsureConfigs();
+                foreach (KeyValuePair<TKey, RetiredKey<TKey>> pair in _retired)
+                {
+                    yield return new KeyValuePair<object, object>(pair.Key, pair.Value == null || pair.Value.IsRemoved ? null : pair.Value.RenamedTo);
+                }
+            }
+        }
+
         void IConfigImportTarget.ClearRetired()
         {
             EnsureConfigs();
@@ -254,6 +287,18 @@ namespace GDF.ConfigRepository
             MarkDirty();
             return true;
         }
+
+#if UNITY_EDITOR
+        void IConfigImportTarget.ValidateImport(IConfigImportBatch batch, IConfigImportIssues issues)
+        {
+            EditorValidateImport(batch, issues);
+        }
+
+        void IConfigImportTarget.ApplyImport(IConfigImportBatch batch)
+        {
+            EditorApplyImport(batch);
+        }
+#endif
 
         bool IConfigImportTarget.TryGet(object key, out object config)
         {

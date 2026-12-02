@@ -83,6 +83,22 @@ namespace GDF.ConfigRepository.Tests.EditMode
         }
 
         [Test]
+        public void ImportTargetRetiredKeys_ListsRenamedWithTargetAndRemovedWithNull()
+        {
+            _target.TrySetRenamed(new TestItemId("sword"), new TestItemId("iron_sword"));
+            _target.TrySetRemoved(new TestItemId("lamp"));
+
+            System.Collections.Generic.Dictionary<object, object> retired = new System.Collections.Generic.Dictionary<object, object>();
+            foreach (System.Collections.Generic.KeyValuePair<object, object> pair in _target.RetiredKeys)
+            {
+                retired.Add(pair.Key, pair.Value);
+            }
+
+            Assert.That(retired[new TestItemId("sword")], Is.EqualTo(new TestItemId("iron_sword")));
+            Assert.That(retired[new TestItemId("lamp")], Is.Null);
+        }
+
+        [Test]
         public void ImportTargetKeys_ListsStoredKeys()
         {
             _repository.TrySet(new TestItemId("lamp"), new TestItemConfig());
